@@ -1,0 +1,43 @@
+{
+  "n": 37,
+  "baseline_precision_pct": 24.3,
+  "policies": [
+    {
+      "policy": "attempt everything (today)",
+      "coverage_pct": 100.0,
+      "precision_pct": 24.3,
+      "escalated": 0
+    },
+    {
+      "policy": "defer if flagged ambiguous",
+      "coverage_pct": 70.3,
+      "precision_pct": 26.9,
+      "escalated": 11
+    },
+    {
+      "policy": "defer if confidence is low",
+      "coverage_pct": 97.3,
+      "precision_pct": 25.0,
+      "escalated": 1
+    },
+    {
+      "policy": "defer if low or ambiguous",
+      "coverage_pct": 70.3,
+      "precision_pct": 26.9,
+      "escalated": 11
+    },
+    {
+      "policy": "defer unless confidence high",
+      "coverage_pct": 35.1,
+      "precision_pct": 30.8,
+      "escalated": 24
+    },
+    {
+      "policy": "defer unless high and unflagged",
+      "coverage_pct": 35.1,
+      "precision_pct": 30.8,
+      "escalated": 24
+    }
+  ],
+  "generated": "2026-09-17 11:59:57"
+}
