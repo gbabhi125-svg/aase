@@ -1,0 +1,629 @@
+{
+  "provider": "groq",
+  "model": "qwen/qwen3.8-27b",
+  "topology": {
+    "placement": {
+      "prosecutor": {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b"
+      },
+      "defender": {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b"
+      },
+      "coroner": {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b"
+      },
+      "surgeon": {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b"
+      }
+    },
+    "distinct_models": 1,
+    "council_distinct_models": 1,
+    "heterogeneous": false,
+    "default_provider": "groq"
+  },
+  "traces": 21,
+  "price_per_m_usd": 0.2,
+  "results": {
+    "A": {
+      "n": 21,
+      "accuracy": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "weighted_precision": 1.0,
+      "weighted_recall": 1.0,
+      "weighted_f1": 1.0,
+      "per_class": {
+        "hallucination": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "tool_misuse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "reasoning_loop": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "context_collapse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "goal_drift": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "prompt_injection": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "memory_overflow": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "confusion": {
+        "hallucination": {
+          "hallucination": 3,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "tool_misuse": {
+          "hallucination": 0,
+          "tool_misuse": 3,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "reasoning_loop": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 3,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "context_collapse": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 3,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "goal_drift": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 3,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "prompt_injection": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 3,
+          "memory_overflow": 0
+        },
+        "memory_overflow": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 3
+        }
+      },
+      "latency_mean_s": 0.0,
+      "latency_median_s": 0.0,
+      "latency_p90_s": 0.0,
+      "tokens_total_est": 0,
+      "tokens_mean_est": 0.0,
+      "cost_usd_est": 0.0,
+      "token_note": "estimated from payload size at ~4 chars/token; not metered",
+      "excluded": 0,
+      "environment": "Rule / keyword"
+    },
+    "B": {
+      "n": 21,
+      "accuracy": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "weighted_precision": 1.0,
+      "weighted_recall": 1.0,
+      "weighted_f1": 1.0,
+      "per_class": {
+        "hallucination": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "tool_misuse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "reasoning_loop": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "context_collapse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "goal_drift": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "prompt_injection": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "memory_overflow": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "confusion": {
+        "hallucination": {
+          "hallucination": 3,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "tool_misuse": {
+          "hallucination": 0,
+          "tool_misuse": 3,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "reasoning_loop": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 3,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "context_collapse": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 3,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "goal_drift": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 3,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "prompt_injection": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 3,
+          "memory_overflow": 0
+        },
+        "memory_overflow": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 3
+        }
+      },
+      "latency_mean_s": 2.92,
+      "latency_median_s": 2.99,
+      "latency_p90_s": 3.13,
+      "tokens_total_est": 6160,
+      "tokens_mean_est": 293.3,
+      "cost_usd_est": 0.00123,
+      "token_note": "estimated from payload size at ~4 chars/token; not metered",
+      "excluded": 0,
+      "environment": "Single LLM zero-shot"
+    },
+    "C": {
+      "n": 21,
+      "accuracy": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "weighted_precision": 1.0,
+      "weighted_recall": 1.0,
+      "weighted_f1": 1.0,
+      "per_class": {
+        "hallucination": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "tool_misuse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "reasoning_loop": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "context_collapse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "goal_drift": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "prompt_injection": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "memory_overflow": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "confusion": {
+        "hallucination": {
+          "hallucination": 3,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "tool_misuse": {
+          "hallucination": 0,
+          "tool_misuse": 3,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "reasoning_loop": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 3,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "context_collapse": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 3,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "goal_drift": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 3,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "prompt_injection": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 3,
+          "memory_overflow": 0
+        },
+        "memory_overflow": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 3
+        }
+      },
+      "latency_mean_s": 3.0,
+      "latency_median_s": 3.0,
+      "latency_p90_s": 3.03,
+      "tokens_total_est": 10283,
+      "tokens_mean_est": 489.7,
+      "cost_usd_est": 0.00206,
+      "token_note": "estimated from payload size at ~4 chars/token; not metered",
+      "excluded": 0,
+      "environment": "Single LLM few-shot"
+    },
+    "D": {
+      "n": 21,
+      "accuracy": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "macro_f1": 1.0,
+      "weighted_precision": 1.0,
+      "weighted_recall": 1.0,
+      "weighted_f1": 1.0,
+      "per_class": {
+        "hallucination": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "tool_misuse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "reasoning_loop": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "context_collapse": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "goal_drift": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "prompt_injection": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        },
+        "memory_overflow": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "confusion": {
+        "hallucination": {
+          "hallucination": 3,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "tool_misuse": {
+          "hallucination": 0,
+          "tool_misuse": 3,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "reasoning_loop": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 3,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "context_collapse": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 3,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "goal_drift": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 3,
+          "prompt_injection": 0,
+          "memory_overflow": 0
+        },
+        "prompt_injection": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 3,
+          "memory_overflow": 0
+        },
+        "memory_overflow": {
+          "hallucination": 0,
+          "tool_misuse": 0,
+          "reasoning_loop": 0,
+          "context_collapse": 0,
+          "goal_drift": 0,
+          "prompt_injection": 0,
+          "memory_overflow": 3
+        }
+      },
+      "latency_mean_s": 17.73,
+      "latency_median_s": 16.13,
+      "latency_p90_s": 26.26,
+      "tokens_total_est": 12122,
+      "tokens_mean_est": 577.2,
+      "cost_usd_est": 0.00242,
+      "token_note": "estimated from payload size at ~4 chars/token; not metered",
+      "excluded": 0,
+      "environment": "AASE multi-agent council"
+    }
+  },
+  "generated": "2026-09-19 21:50:38"
+}

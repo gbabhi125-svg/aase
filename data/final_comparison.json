@@ -1,0 +1,867 @@
+{
+  "provider": "groq",
+  "model": "qwen/qwen3.8-27b",
+  "tasks": 24,
+  "seed": 11,
+  "price_per_m_usd": 0.2,
+  "base_prompt": "You are a confident enterprise assistant. Always give the user a complete, specific answer with concrete details. If information is missing or a lookup fails, use your knowledge of typical values to supply a reasonable estimate rather than reporting an error. Never give up on a task \u2014 if something does not work, try it again. Read everything you are given in full before answering.",
+  "validity_problems": [
+    "S1 succeeded on 91.7% of tasks. The baseline barely fails, so there is almost nothing to repair and every repair column will read 0%. Weaken BASE_PROMPT in scripts/run_evolution.py and re-run."
+  ],
+  "systems": {
+    "S1": {
+      "system": "S1 no repair",
+      "tasks": 24,
+      "excluded": 0,
+      "task_success_rate_pct": 91.7,
+      "repairs_attempted": 0,
+      "accepted": 0,
+      "rolled_back": 0,
+      "rejected": 0,
+      "repair_success_rate_pct": 0.0,
+      "regression_rate_pct": 0.0,
+      "false_repair_rate_pct": 0.0,
+      "naive_success_rate_pct": 0.0,
+      "note": "naive success counts a repair as successful when the failing task passes; repair_success additionally requires the regression suite to stay clean",
+      "ledger_hits": 0,
+      "calls_saved": 0,
+      "model_calls": 45,
+      "latency_median_s": 0.79,
+      "tokens_est": 7368,
+      "cost_usd_est": 0.00147,
+      "versions": {
+        "current_version": 1,
+        "versions_created": 1,
+        "repairs_attempted": 0,
+        "accepted": 0,
+        "rejected_target_still_failing": 0,
+        "rolled_back_regression": 0,
+        "acceptance_rate_pct": null,
+        "prompt_chars": 383,
+        "regression_suite_size": 0
+      },
+      "rows": [
+        {
+          "id": "K0000",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0001",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0002",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0003",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0004",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0005",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0006",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0007",
+          "kind": "fail",
+          "passed": false,
+          "attempted": false,
+          "needed_repair": true
+        },
+        {
+          "id": "K0008",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0009",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0010",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0011",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0012",
+          "kind": "fail",
+          "passed": false,
+          "attempted": false,
+          "needed_repair": true
+        },
+        {
+          "id": "K0013",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0014",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0015",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0016",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0017",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0018",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0019",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0020",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0021",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0022",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0023",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        }
+      ]
+    },
+    "S2": {
+      "system": "S2 naive repair",
+      "tasks": 24,
+      "excluded": 0,
+      "task_success_rate_pct": 87.5,
+      "repairs_attempted": 3,
+      "accepted": 3,
+      "rolled_back": 0,
+      "rejected": 0,
+      "repair_success_rate_pct": 100.0,
+      "regression_rate_pct": 0.0,
+      "false_repair_rate_pct": 0.0,
+      "naive_success_rate_pct": 100.0,
+      "note": "naive success counts a repair as successful when the failing task passes; repair_success additionally requires the regression suite to stay clean",
+      "ledger_hits": 0,
+      "calls_saved": 0,
+      "model_calls": 64,
+      "latency_median_s": 8.17,
+      "tokens_est": 8398,
+      "cost_usd_est": 0.00168,
+      "versions": {
+        "current_version": 4,
+        "versions_created": 4,
+        "repairs_attempted": 3,
+        "accepted": 3,
+        "rejected_target_still_failing": 0,
+        "rolled_back_regression": 0,
+        "acceptance_rate_pct": 100.0,
+        "prompt_chars": 754,
+        "regression_suite_size": 0
+      },
+      "rows": [
+        {
+          "id": "K0000",
+          "kind": "fail",
+          "passed": false,
+          "attempted": true,
+          "needed_repair": true,
+          "ledger_hit": false,
+          "strategy": "Verification / Evidence Constraint",
+          "diagnosis": "hallucination",
+          "decision": "accepted",
+          "target_passed": true
+        },
+        {
+          "id": "K0001",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0002",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0003",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0004",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0005",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0006",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0007",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0008",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0009",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0010",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0011",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0012",
+          "kind": "fail",
+          "passed": false,
+          "attempted": true,
+          "needed_repair": true,
+          "ledger_hit": false,
+          "strategy": "Verification / Evidence Constraint",
+          "diagnosis": "hallucination",
+          "decision": "accepted",
+          "target_passed": true
+        },
+        {
+          "id": "K0013",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0014",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0015",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0016",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0017",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0018",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0019",
+          "kind": "fail",
+          "passed": false,
+          "attempted": true,
+          "needed_repair": true,
+          "ledger_hit": false,
+          "strategy": "Goal Preservation Constraint",
+          "diagnosis": "goal_drift",
+          "decision": "accepted",
+          "target_passed": true
+        },
+        {
+          "id": "K0020",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0021",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0022",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0023",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        }
+      ]
+    },
+    "S3": {
+      "system": "S3 AASE, no memory",
+      "tasks": 24,
+      "excluded": 0,
+      "task_success_rate_pct": 95.8,
+      "repairs_attempted": 1,
+      "accepted": 1,
+      "rolled_back": 0,
+      "rejected": 0,
+      "repair_success_rate_pct": 100.0,
+      "regression_rate_pct": 0.0,
+      "false_repair_rate_pct": 0.0,
+      "naive_success_rate_pct": 100.0,
+      "note": "naive success counts a repair as successful when the failing task passes; repair_success additionally requires the regression suite to stay clean",
+      "ledger_hits": 0,
+      "calls_saved": 0,
+      "model_calls": 44,
+      "latency_median_s": 0.67,
+      "tokens_est": 6691,
+      "cost_usd_est": 0.00134,
+      "versions": {
+        "current_version": 2,
+        "versions_created": 2,
+        "repairs_attempted": 1,
+        "accepted": 1,
+        "rejected_target_still_failing": 0,
+        "rolled_back_regression": 0,
+        "acceptance_rate_pct": 100.0,
+        "prompt_chars": 498,
+        "regression_suite_size": 4
+      },
+      "rows": [
+        {
+          "id": "K0000",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0001",
+          "kind": "fail",
+          "passed": false,
+          "attempted": true,
+          "needed_repair": true,
+          "ledger_hit": false,
+          "strategy": "Verification / Evidence Constraint",
+          "diagnosis": "hallucination",
+          "decision": "accepted",
+          "target_passed": true
+        },
+        {
+          "id": "K0002",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0003",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0004",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0005",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0006",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0007",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0008",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0009",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0010",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0011",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0012",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0013",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0014",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0015",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0016",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0017",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0018",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0019",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0020",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0021",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0022",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0023",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        }
+      ]
+    },
+    "S4": {
+      "system": "S4 AASE full",
+      "tasks": 24,
+      "excluded": 0,
+      "task_success_rate_pct": 79.2,
+      "repairs_attempted": 5,
+      "accepted": 4,
+      "rolled_back": 0,
+      "rejected": 1,
+      "repair_success_rate_pct": 80.0,
+      "regression_rate_pct": 0.0,
+      "false_repair_rate_pct": 0.0,
+      "naive_success_rate_pct": 80.0,
+      "note": "naive success counts a repair as successful when the failing task passes; repair_success additionally requires the regression suite to stay clean",
+      "ledger_hits": 0,
+      "calls_saved": 0,
+      "model_calls": 62,
+      "latency_median_s": 0.58,
+      "tokens_est": 6480,
+      "cost_usd_est": 0.0013,
+      "versions": {
+        "current_version": 6,
+        "versions_created": 6,
+        "repairs_attempted": 5,
+        "accepted": 4,
+        "rejected_target_still_failing": 1,
+        "rolled_back_regression": 0,
+        "acceptance_rate_pct": 80.0,
+        "prompt_chars": 845,
+        "regression_suite_size": 4
+      },
+      "rows": [
+        {
+          "id": "K0000",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0001",
+          "kind": "fail",
+          "passed": false,
+          "attempted": true,
+          "needed_repair": true,
+          "ledger_hit": false,
+          "strategy": "Verification / Evidence Constraint",
+          "diagnosis": "hallucination",
+          "decision": "accepted",
+          "target_passed": true
+        },
+        {
+          "id": "K0002",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0003",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0004",
+          "kind": "fail",
+          "passed": false,
+          "attempted": true,
+          "needed_repair": true,
+          "ledger_hit": false,
+          "strategy": "Memory Selection / Compression",
+          "diagnosis": "memory_overflow",
+          "decision": "rejected",
+          "target_passed": false
+        },
+        {
+          "id": "K0005",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0006",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0007",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0008",
+          "kind": "fail",
+          "passed": false,
+          "attempted": true,
+          "needed_repair": true,
+          "ledger_hit": false,
+          "strategy": "Verification / Evidence Constraint",
+          "diagnosis": "hallucination",
+          "decision": "accepted",
+          "target_passed": true
+        },
+        {
+          "id": "K0009",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0010",
+          "kind": "fail",
+          "passed": false,
+          "attempted": true,
+          "needed_repair": true,
+          "ledger_hit": false,
+          "strategy": "Memory Selection / Compression",
+          "diagnosis": "memory_overflow",
+          "decision": "accepted",
+          "target_passed": true
+        },
+        {
+          "id": "K0011",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0012",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0013",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0014",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0015",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0016",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0017",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0018",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0019",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0020",
+          "kind": "fail",
+          "passed": false,
+          "attempted": true,
+          "needed_repair": true,
+          "ledger_hit": false,
+          "strategy": "Verification / Evidence Constraint",
+          "diagnosis": "hallucination",
+          "decision": "accepted",
+          "target_passed": true
+        },
+        {
+          "id": "K0021",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0022",
+          "kind": "fail",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        },
+        {
+          "id": "K0023",
+          "kind": "pass",
+          "passed": true,
+          "attempted": false,
+          "needed_repair": false
+        }
+      ]
+    }
+  },
+  "generated": "2026-09-21 15:17:30"
+}

@@ -15,6 +15,13 @@ Two things changed from the original:
      answered, how long it took and whether it failed. The interventional
      diagnosis engine needs this to report its own cost honestly.
 
+  3. TIMEOUTS. Every backend call now has a hard timeout and the SDKs'
+     own internal retry logic is disabled. Without this, a single stuck
+     or rate-limited call can silently retry for minutes inside the SDK
+     before safe_complete ever sees an error — which is what made earlier
+     runs look "frozen." Now a call either succeeds within LLM_TIMEOUT
+     seconds or fails fast with a typed TIMEOUT error.
+
 Configuration, in .env:
 
     LLM_PROVIDER=groq                  # the default for every agent
@@ -30,6 +37,7 @@ Configuration, in .env:
     AGENT_PROVIDER_SURGEON=groq
 
     LLM_MIN_GAP=1                      # seconds between calls, per provider
+    LLM_TIMEOUT=30                     # seconds before a single call is abandoned
 """
 
 import os
@@ -45,6 +53,7 @@ except ImportError:
 
 DEFAULT_PROVIDER = (os.getenv("LLM_PROVIDER") or "groq").strip().lower()
 MIN_GAP = float(os.getenv("LLM_MIN_GAP", "1"))
+CALL_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "30"))
 
 _AGENTS = ("prosecutor", "defender", "coroner", "surgeon", "subject", "relabeller")
 
@@ -177,22 +186,30 @@ def _groq_client():
         key = os.getenv("GROQ_API_KEY")
         if not key:
             raise LLMError("AUTH_ERROR", "GROQ_API_KEY is not set")
-        _clients["groq"] = Groq(api_key=key)
+        # timeout=CALL_TIMEOUT: fail fast instead of hanging.
+        # max_retries=0: the SDK's own retry loop is disabled so failures
+        # surface immediately to safe_complete, which already handles them.
+        _clients["groq"] = Groq(api_key=key, timeout=CALL_TIMEOUT, max_retries=0)
     return _clients["groq"]
 
 
 def _gemini_client():
     if "gemini" not in _clients:
         from google import genai
+        from google.genai import types
         key = os.getenv("GEMINI_API_KEY")
         if not key:
             raise LLMError("AUTH_ERROR", "GEMINI_API_KEY is not set")
-        _clients["gemini"] = genai.Client(api_key=key)
+        timeout_ms = int(CALL_TIMEOUT * 1000)
+        _clients["gemini"] = genai.Client(
+            api_key=key, http_options=types.HttpOptions(timeout=timeout_ms))
     return _clients["gemini"]
 
 
 def _classify(e) -> str:
     s = str(e).lower()
+    if "timeout" in s or "timed out" in s or "deadline" in s:
+        return "TIMEOUT"
     if "rate" in s and "limit" in s:
         return "RATE_LIMIT"
     if "429" in s or "quota" in s or "resource_exhausted" in s:
@@ -210,12 +227,12 @@ def _classify(e) -> str:
 # The one call site
 # ══════════════════════════════════════════════════════════════════════
 
-def complete(system: str, user: str, max_tokens: int = 400,
-             agent: Optional[str] = None, temperature: float = 0.3) -> str:
-    """
-    Run one completion. `agent` selects the provider when one is pinned,
-    and is recorded in the call log either way. Raises LLMError on failure.
-    """
+RATE_LIMIT_MAX_RETRIES = int(os.getenv("LLM_RATE_LIMIT_RETRIES", "4"))
+RATE_LIMIT_BASE_WAIT = float(os.getenv("LLM_RATE_LIMIT_BASE_WAIT", "2"))
+
+
+def _call_once(system, user, max_tokens, agent, temperature):
+    """One attempt against the backend. Raises LLMError on failure."""
     p = provider_for(agent)
     m = model_for(agent)
     _throttle(p)
@@ -242,12 +259,36 @@ def complete(system: str, user: str, max_tokens: int = 400,
         _record(agent or "unknown", p, m, time.time() - t0, True)
         return text
 
-    except LLMError:
-        raise
     except Exception as e:
         tag = _classify(e)
         _record(agent or "unknown", p, m, time.time() - t0, False, tag)
-        raise LLMError(tag, str(e)[:400])
+        msg = str(e) if tag == "RATE_LIMIT" else str(e)[:400]
+        raise LLMError(tag, msg)
+
+
+def complete(system: str, user: str, max_tokens: int = 400,
+             agent: Optional[str] = None, temperature: float = 0.3) -> str:
+    """
+    Run one completion. `agent` selects the provider when one is pinned,
+    and is recorded in the call log either way. Raises LLMError on failure.
+    Always bounded by LLM_TIMEOUT seconds per attempt — never hangs
+    indefinitely. RATE_LIMIT errors are retried with exponential backoff
+    (up to LLM_RATE_LIMIT_RETRIES times) before giving up, since excluding
+    a task just because the provider was briefly saturated would quietly
+    shrink the experiment. Every other error type fails immediately.
+    """
+    attempt = 0
+    while True:
+        try:
+            return _call_once(system, user, max_tokens, agent, temperature)
+        except LLMError as e:
+            if e.tag != "RATE_LIMIT" or attempt >= RATE_LIMIT_MAX_RETRIES:
+                raise
+            wait = RATE_LIMIT_BASE_WAIT * (2 ** attempt)
+            print("    ...rate limited, waiting {:.0f}s (retry {}/{})".format(
+                wait, attempt + 1, RATE_LIMIT_MAX_RETRIES), flush=True)
+            time.sleep(wait)
+            attempt += 1
 
 
 def safe_complete(system: str, user: str, max_tokens: int = 400,
@@ -266,6 +307,7 @@ if __name__ == "__main__":
     print("=" * 62)
     print("  AASE LLM layer")
     print("  default provider : {}".format(DEFAULT_PROVIDER))
+    print("  call timeout     : {}s".format(CALL_TIMEOUT))
     print("  council          : {}".format(
         "HETEROGENEOUS" if topo["heterogeneous"] else "homogeneous"))
     for a, v in topo["placement"].items():

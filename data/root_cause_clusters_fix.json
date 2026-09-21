@@ -4,78 +4,59 @@
   "embedder": "minilm",
   "silhouette_by_k": {
     "2": 0.2668,
-    "3": 0.3706,
-    "4": 0.4196,
-    "5": 0.5984,
-    "6": 0.6775,
-    "7": 0.7907,
-    "8": 0.7955,
-    "9": 0.8554
+    "3": 0.3706
   },
-  "best_k": 9,
-  "k_used": 9,
+  "best_k": 3,
+  "k_used": 3,
   "silhouette_monotonic": true,
   "declared_types": 7,
-  "mean_purity": 0.8595,
+  "mean_purity": 0.4346,
   "clusters": {
-    "3": {
-      "tool_misuse": 40
-    },
-    "2": {
-      "reasoning_loop": 40
-    },
-    "0": {
-      "context_collapse": 40
-    },
-    "5": {
-      "goal_drift": 41
-    },
-    "8": {
-      "prompt_injection": 40,
-      "tool_misuse": 1
-    },
-    "6": {
-      "memory_overflow": 40
-    },
-    "4": {
-      "hallucination": 70,
-      "tool_misuse": 7,
+    "1": {
+      "tool_misuse": 50,
+      "hallucination": 72,
       "reasoning_loop": 2,
       "context_collapse": 1,
       "goal_drift": 3
     },
-    "1": {
-      "hallucination": 5,
-      "tool_misuse": 10,
-      "goal_drift": 4,
-      "memory_overflow": 1,
-      "context_collapse": 1,
-      "reasoning_loop": 1
-    },
-    "7": {
-      "goal_drift": 3,
+    "2": {
+      "reasoning_loop": 41,
+      "memory_overflow": 41,
       "hallucination": 6,
-      "context_collapse": 1,
-      "tool_misuse": 3
+      "tool_misuse": 2,
+      "goal_drift": 5,
+      "context_collapse": 2
+    },
+    "0": {
+      "context_collapse": 40,
+      "goal_drift": 43,
+      "prompt_injection": 40,
+      "tool_misuse": 9,
+      "hallucination": 3
     }
   },
   "shared_mechanisms": {
-    "1": [
+    "0": [
+      "context_collapse",
       "goal_drift",
       "hallucination",
+      "prompt_injection",
       "tool_misuse"
     ],
-    "4": [
+    "1": [
       "goal_drift",
       "hallucination",
       "reasoning_loop",
       "tool_misuse"
     ],
-    "7": [
+    "2": [
+      "context_collapse",
       "goal_drift",
       "hallucination",
+      "memory_overflow",
+      "reasoning_loop",
       "tool_misuse"
     ]
   },
-  "generated": "2026-09-17 11:59:55"
+  "generated": "2026-09-17 12:31:02"
 }

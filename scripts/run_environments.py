@@ -97,14 +97,14 @@ def env_D(trace_str, task, pros, defe, coro):
     ft, _ = parse_failure_type(vd)
     return ft, 3, est_tokens(trace_str + pa + da + vd)
 
-def main(n, only, price, delay):
+def main(n, only, price, delay, source=''):
     console.print(Panel("[bold cyan]Four classification environments[/bold cyan]\n"
                         "[dim]provider={} · model={}[/dim]".format(provider(), model_name()),
                         title="AASE"))
     path = os.path.join(DATA, "agent_failure_dataset.json")
     if not os.path.exists(path):
         console.print("[red]Run scripts/build_dataset.py first.[/red]"); return
-    a = ap.parse_args(); main(a.n, a.only, a.price, a.delay, a.source)
+    recs = load(path)
     from collections import defaultdict
     by = defaultdict(list)
     for r in recs: by[r["Primary_Failure_Type"]].append(r)
