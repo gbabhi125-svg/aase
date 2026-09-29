@@ -179,13 +179,13 @@
     },
     "B": {
       "n": 21,
-      "accuracy": 1.0,
+      "accuracy": 0.9524,
       "macro_precision": 1.0,
-      "macro_recall": 1.0,
-      "macro_f1": 1.0,
+      "macro_recall": 0.9524,
+      "macro_f1": 0.9714,
       "weighted_precision": 1.0,
-      "weighted_recall": 1.0,
-      "weighted_f1": 1.0,
+      "weighted_recall": 0.9524,
+      "weighted_f1": 0.9714,
       "per_class": {
         "hallucination": {
           "precision": 1.0,
@@ -207,12 +207,12 @@
         },
         "reasoning_loop": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8,
           "support": 3,
-          "tp": 3,
+          "tp": 2,
           "fp": 0,
-          "fn": 0
+          "fn": 1
         },
         "context_collapse": {
           "precision": 1.0,
@@ -273,7 +273,7 @@
         "reasoning_loop": {
           "hallucination": 0,
           "tool_misuse": 0,
-          "reasoning_loop": 3,
+          "reasoning_loop": 2,
           "context_collapse": 0,
           "goal_drift": 0,
           "prompt_injection": 0,
@@ -316,11 +316,11 @@
           "memory_overflow": 3
         }
       },
-      "latency_mean_s": 2.92,
-      "latency_median_s": 2.99,
-      "latency_p90_s": 3.13,
-      "tokens_total_est": 6160,
-      "tokens_mean_est": 293.3,
+      "latency_mean_s": 1.75,
+      "latency_median_s": 0.23,
+      "latency_p90_s": 0.37,
+      "tokens_total_est": 6170,
+      "tokens_mean_est": 293.8,
       "cost_usd_est": 0.00123,
       "token_note": "estimated from payload size at ~4 chars/token; not metered",
       "excluded": 0,
@@ -465,11 +465,11 @@
           "memory_overflow": 3
         }
       },
-      "latency_mean_s": 3.0,
-      "latency_median_s": 3.0,
-      "latency_p90_s": 3.03,
-      "tokens_total_est": 10283,
-      "tokens_mean_est": 489.7,
+      "latency_mean_s": 0.26,
+      "latency_median_s": 0.23,
+      "latency_p90_s": 0.34,
+      "tokens_total_est": 10282,
+      "tokens_mean_est": 489.6,
       "cost_usd_est": 0.00206,
       "token_note": "estimated from payload size at ~4 chars/token; not metered",
       "excluded": 0,
@@ -477,22 +477,22 @@
     },
     "D": {
       "n": 21,
-      "accuracy": 1.0,
+      "accuracy": 0.9048,
       "macro_precision": 1.0,
-      "macro_recall": 1.0,
-      "macro_f1": 1.0,
+      "macro_recall": 0.9048,
+      "macro_f1": 0.9429,
       "weighted_precision": 1.0,
-      "weighted_recall": 1.0,
-      "weighted_f1": 1.0,
+      "weighted_recall": 0.9048,
+      "weighted_f1": 0.9429,
       "per_class": {
         "hallucination": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8,
           "support": 3,
-          "tp": 3,
+          "tp": 2,
           "fp": 0,
-          "fn": 0
+          "fn": 1
         },
         "tool_misuse": {
           "precision": 1.0,
@@ -523,12 +523,12 @@
         },
         "goal_drift": {
           "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8,
           "support": 3,
-          "tp": 3,
+          "tp": 2,
           "fp": 0,
-          "fn": 0
+          "fn": 1
         },
         "prompt_injection": {
           "precision": 1.0,
@@ -551,7 +551,7 @@
       },
       "confusion": {
         "hallucination": {
-          "hallucination": 3,
+          "hallucination": 2,
           "tool_misuse": 0,
           "reasoning_loop": 0,
           "context_collapse": 0,
@@ -591,7 +591,7 @@
           "tool_misuse": 0,
           "reasoning_loop": 0,
           "context_collapse": 0,
-          "goal_drift": 3,
+          "goal_drift": 2,
           "prompt_injection": 0,
           "memory_overflow": 0
         },
@@ -614,16 +614,16 @@
           "memory_overflow": 3
         }
       },
-      "latency_mean_s": 17.73,
-      "latency_median_s": 16.13,
-      "latency_p90_s": 26.26,
-      "tokens_total_est": 12122,
-      "tokens_mean_est": 577.2,
-      "cost_usd_est": 0.00242,
+      "latency_mean_s": 12.62,
+      "latency_median_s": 8.48,
+      "latency_p90_s": 20.61,
+      "tokens_total_est": 11951,
+      "tokens_mean_est": 569.1,
+      "cost_usd_est": 0.00239,
       "token_note": "estimated from payload size at ~4 chars/token; not metered",
       "excluded": 0,
       "environment": "AASE multi-agent council"
     }
   },
-  "generated": "2026-09-19 21:50:38"
+  "generated": "2026-09-23 16:21:40"
 }

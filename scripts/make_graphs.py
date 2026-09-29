@@ -62,7 +62,7 @@ def bar(path,title,labels,series,snames=None,sub="",ymax=None,fmt="{:.0f}"):
                 P+i*150,H-26,PAL[i%len(PAL)]))
             b.append('<text x="{}" y="{}" font-size="11" fill="{}">{}</text>'.format(
                 P+i*150+16,H-16,MUT,nm[:20]))
-    open(path,"w").write(_svg(W,H,"".join(b),title,sub)); return True
+    open(path,"w",encoding="utf-8").write(_svg(W,H,"".join(b),title,sub)); return True
 
 def line(path,title,xs,series,snames,sub="",ylab=""):
     if not xs or not series: return False
@@ -93,7 +93,7 @@ def line(path,title,xs,series,snames,sub="",ylab=""):
         b.append('<rect x="{}" y="{}" width="11" height="11" fill="{}" rx="2"/>'.format(P+i*190,H-26,PAL[i%len(PAL)]))
         b.append('<text x="{}" y="{}" font-size="11" fill="{}">{}</text>'.format(P+i*190+16,H-16,MUT,nm[:24]))
     if ylab: b.append('<text x="14" y="{}" font-size="11" fill="{}" transform="rotate(-90 14 {})">{}</text>'.format(H/2,MUT,H/2,ylab))
-    open(path,"w").write(_svg(W,H,"".join(b),title,sub)); return True
+    open(path,"w",encoding="utf-8").write(_svg(W,H,"".join(b),title,sub)); return True
 
 def heat(path,title,cm,labels,sub=""):
     present=[l for l in labels if sum(cm.get(l,{}).values()) or any(cm.get(a,{}).get(l,0) for a in labels)]
@@ -116,7 +116,7 @@ def heat(path,title,cm,labels,sub=""):
             if v: b.append('<text x="{}" y="{}" font-size="12" font-weight="600" fill="{}" text-anchor="middle">{}</text>'.format(
                 P+j*cell+cell/2,96+i*cell+cell/2+4,"#fff" if o>0.5 else INK,v))
     b.append('<text x="{}" y="{}" font-size="11" fill="{}">predicted (columns) vs actual (rows)</text>'.format(P,H-22,MUT))
-    open(path,"w").write(_svg(W,H,"".join(b),title,sub)); return True
+    open(path,"w",encoding="utf-8").write(_svg(W,H,"".join(b),title,sub)); return True
 
 def main():
     os.makedirs(OUT, exist_ok=True)

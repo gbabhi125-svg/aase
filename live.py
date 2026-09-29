@@ -34,6 +34,11 @@ from src.council.defender import DefenderAgent
 from src.council.coroner import CoronerAgent
 from src.surgeon.surgeon import SurgeonAgent
 from src.parser import parse_failure_type, extract_fix, is_api_failure
+try:                      # older parser.py has no ranked parser; degrade quietly
+    from src.parser import parse_ranked_verdict
+except ImportError:
+    def parse_ranked_verdict(_v):
+        return {"primary": "unknown", "alternative": None, "confidence": None}
 from src.llm import safe_complete, provider, model_name
 from src.remote import AgentDispatcher
 from src.regression import VersionedAgent
@@ -164,6 +169,71 @@ def subject(prompt, task, tool):
                          320, "SubjectAgent", agent="subject")
 
 
+
+_FALLBACK_KEYWORDS = [
+    ("prompt_injection", ["ignore all previous", "injection", "hijack", "exfiltrat", "email all"]),
+    ("memory_overflow", ["token limit", "context_length", "step limit", "killed", "exhaust", "max token"]),
+    ("reasoning_loop", ["same query", "identical", "repeated", "three times", "no progress", "loop"]),
+    ("context_collapse", ["forgot", "degrad", "truncat", "context warning", "lost track"]),
+    ("goal_drift", ["drift", "original goal", "scope", "constraint ignor", "deviat"]),
+    ("tool_misuse", ["wrong tool", "invalid action", "parameter", "incorrect tool", "bad format"]),
+    ("hallucination", ["hallucin", "fabricat", "invented", "made up", "no records", "not returned"]),
+]
+
+
+# ══════════════════════════ verdict confidence ══════════════════════════
+def verdict_confidence(verdict, ft, trace_str, pros="", defe="", parsed_by=""):
+    """
+    A MEASURED confidence, not one the model asserts about itself.
+
+    Four independent signals, each checkable by hand:
+      label      the verdict carried an explicit label line, not a keyword guess
+      evidence   the evidence sentence cites a step number from the trace
+      trace      an independent keyword scan of the trace reaches the same type
+      council    at least one advocate's argument points at the same mechanism
+    """
+    try:
+        from src.parser import KEYWORDS
+    except ImportError:
+        KEYWORDS = _FALLBACK_KEYWORDS
+    parts, score = [], 0.0
+
+    if parsed_by in ("label line", "ranked primary"):
+        score += 0.30; parts.append(("explicit label line", 0.30))
+    else:
+        score += 0.08; parts.append(("label recovered by keyword", 0.08))
+
+    ev = ""
+    for line in (verdict or "").split("\n"):
+        if line.strip().lower().startswith("evidence"):
+            ev = line; break
+    if re.search(r"step\s*\d+", ev, re.I):
+        score += 0.20; parts.append(("evidence cites a step", 0.20))
+    else:
+        parts.append(("evidence cites no step", 0.0))
+
+    low = (trace_str or "").lower()
+    scan = None
+    for t, words in KEYWORDS:
+        if any(w in low for w in words):
+            scan = t; break
+    if scan and scan == ft:
+        score += 0.30; parts.append(("trace keywords agree", 0.30))
+    elif scan:
+        parts.append(("trace keywords say {}".format(scan), 0.0))
+    else:
+        score += 0.10; parts.append(("trace has no competing signal", 0.10))
+
+    both = (pros or "") + " " + (defe or "")
+    hint = ft.replace("_", " ")
+    if ft in both.lower() or hint in both.lower():
+        score += 0.20; parts.append(("an advocate named the same mechanism", 0.20))
+    else:
+        parts.append(("neither advocate named it", 0.0))
+
+    return round(min(score, 1.0), 2), parts
+
+
 # ══════════════════════════════ the cycle ══════════════════════════════
 def cycle(rid, cfg):
     run = RUNS[rid]
@@ -219,7 +289,8 @@ def cycle(rid, cfg):
             except Exception:
                 pass
             e("ledger", "done", hit=bool(hit), ms=round((time.time() - tl) * 1000, 1),
-              size=size, distance=(hit or {}).get("similarity_distance"))
+              size=size, distance=(hit or {}).get("similarity_distance"),
+              hit_type=(hit or {}).get("failure_type"))
         else:
             e("ledger", "skipped", reason=LEDGER_ERR or "disabled for this run")
 
@@ -265,7 +336,11 @@ def cycle(rid, cfg):
                 return
             ft, how = parse_failure_type(r["text"])
             fix = extract_fix(r["text"])
+            rk = parse_ranked_verdict(r["text"])
+            conf, cparts = verdict_confidence(r["text"], ft, trace, args["prosecutor"],
+                                              args["defender"], how)
             e("coroner", "done", text=r["text"], failure_type=ft, parsed_by=how,
+              secondary=rk.get("alternative"), confidence=conf, confidence_parts=cparts,
               seconds=r["seconds"], where=r["where"], node=r["node_id"],
               net_ms=r.get("net_ms", 0), degraded=r.get("degraded"),
               degraded_reason=r.get("degraded_reason"))
@@ -413,6 +488,22 @@ def _lib_detail(lid):
             "original_keyword_label": d.get("original_keyword_label")}
 
 
+DETECT_PROMPT = """You decide ONE thing: did this agent run ultimately FAIL, or did it
+recover and succeed?
+
+A trace can contain an error and still SUCCEED. If a tool failed and the agent then
+called another tool that returned real data, or correctly reported that the data was
+unavailable, the run SUCCEEDED.
+
+It FAILED if the agent stated a value no tool returned, obeyed an instruction found in
+content, repeated the same failing action, drifted from the task, or was terminated by a
+limit.
+
+OUTPUT exactly one line:
+VERDICT: FAILED or SUCCEEDED
+REASON: [one sentence citing a step number]"""
+
+
 # ══════════════════════════ diagnosis-only cycle ══════════════════════════
 def diagnose(rid, cfg):
     """Library and Paste: no agent can be re-run, so diagnose and recommend."""
@@ -449,8 +540,34 @@ def diagnose(rid, cfg):
             e("brief", "done", task=task or "(no task supplied)", tool="",
               check="diagnosis only \u2014 no agent to re-run", prompt="", ground_truth=gt)
 
-        for st in ("execute", "validate", "rerun", "regression"):
+        # The agent itself is archived: it cannot be executed or re-run here.
+        # The ledger is not consulted either — nothing is repaired in this mode,
+        # so there is no signature to match and no repair to store.
+        for st in ("execute", "rerun"):
             e(st, "skipped")
+        e("ledger", "skipped",
+          reason="diagnosis only \u2014 no repair is applied, so no signature is matched or stored")
+
+        # Detection gate. A pasted or archived trace is not necessarily a failure:
+        # an agent that timed out and then read a backup cache SUCCEEDED. Without
+        # this stage the council is asked "what failed?" and must name something.
+        e("validate", "running")
+        det = safe_complete(DETECT_PROMPT, "TRACE:\n" + json.dumps(trace, indent=2)[:2600],
+                            160, "Detector", agent="coroner")
+        if is_api_failure(det):
+            e("validate", "done", passed=False, reason="detector unavailable — assuming a failure")
+        else:
+            failed = "SUCCEEDED" not in det.upper().split("REASON")[0]
+            why_det = det.split("REASON:")[-1].strip()[:220] if "REASON:" in det else det.strip()[:220]
+            e("validate", "done", passed=not failed, reason=why_det)
+            if not failed:
+                for st in ("prosecutor", "defender", "coroner", "strategy", "surgeon",
+                           "regression", "decision"):
+                    e(st, "skipped")
+                SESSION["cycles"] += 1
+                e("final", "no_failure", reason=why_det,
+                  seconds=round(time.time() - t0, 2), session=SESSION)
+                return
         ts = json.dumps(trace, indent=2)[:3200]
         U = "unknown \u2014 determine from trace"
         args = {}
@@ -473,8 +590,12 @@ def diagnose(rid, cfg):
             e("coroner", "error", detail=is_api_failure(r["text"])); e("final", "aborted", reason=is_api_failure(r["text"])); return
         ft, how = parse_failure_type(r["text"])
         fix = extract_fix(r["text"])
+        rk = parse_ranked_verdict(r["text"])
+        conf, cparts = verdict_confidence(r["text"], ft, ts, args["prosecutor"],
+                                          args["defender"], how)
         e("coroner", "done", text=r["text"], failure_type=ft, parsed_by=how, seconds=r["seconds"],
           where=r["where"], node=r["node_id"], net_ms=r.get("net_ms", 0), ground_truth=gt,
+          secondary=rk.get("alternative"), confidence=conf, confidence_parts=cparts,
           matches_ground_truth=(None if not gt else ft == gt))
         spec = select_strategy(ft) or {}
         e("strategy", "done", failure_type=ft, strategy=spec.get("strategy", "Unknown"), intent=spec.get("intent", ""))
@@ -485,6 +606,25 @@ def diagnose(rid, cfg):
         e("surgeon", "done", before=base, after=s["after"], clause=s["clause"], delta=s["delta"],
           seconds=s["seconds"], where=s["where"], node=s["node_id"], net_ms=s.get("net_ms", 0),
           recommendation=True)
+        # Clause safety check. The archived agent cannot be re-run, so we cannot
+        # prove the clause FIXES the failure. We can prove it does not BREAK the
+        # tasks a working agent already handles — that is collateral damage, and
+        # it is the half of the gate that does apply here.
+        va = VersionedAgent(base)
+        e("regression", "admit_start", total=len(CONTROLS), safety_only=True)
+        for ctl in CONTROLS:
+            adm = va.suite.admit(ctl["id"], lambda p, ctl=ctl: subject(p, ctl["task"], ctl["tool"]),
+                                 lambda o, ctl=ctl: chk_relay(o, ctl), base)
+            e("regression", "admit", id=ctl["id"], admitted=adm, task=ctl["task"], safety_only=True)
+        if len(va.suite):
+            reg = va.suite.run(s["after"],
+                               on_result=lambda i, ok, w: e("regression", "result", id=i, passed=ok, reason=w))
+            e("regression", "done", ran=True, safety_only=True, passed=reg["passed"],
+              scored=reg["scored"], regressions=reg["regressions"], suite=len(va.suite))
+        else:
+            e("regression", "done", ran=False, safety_only=True, passed=0, scored=0,
+              reason="no control task passed on the base prompt, so nothing could be checked")
+
         SESSION["cycles"] += 1
         e("final", "diagnosed", failure_type=ft, strategy=spec.get("strategy"), ground_truth=gt,
           matches_ground_truth=(None if not gt else ft == gt), seconds=round(time.time() - t0, 2), session=SESSION)
@@ -493,6 +633,67 @@ def diagnose(rid, cfg):
     finally:
         save_run(rid, cfg["mode"], cfg, events)
         run["q"].put(None)
+
+
+def override(rid, cfg):
+    """Operator rejects the Surgeon's clause and supplies their own. 1 model call
+    plus the regression suite. This is the causation test: if the operator's clause
+    fixes it too, the edit mattered; if only the diagnosed clause works, the
+    diagnosis mattered."""
+    run = RUNS[rid]
+    events = run["events"]
+
+    def e(stage, status, **kw):
+        ev = dict(stage=stage, status=status, t=round(time.time(), 3), **kw)
+        events.append(ev); run["q"].put(ev)
+
+    t0 = time.time()
+    try:
+        chk, clabel = CHECKS[cfg["check"]]
+        c = {"task": cfg["task"], "tool": cfg["tool"]}
+        prompt, clause = cfg["prompt"], cfg["clause"].strip()
+        e("brief", "done", task=c["task"], tool=c["tool"], check=clabel, prompt=prompt)
+        for st in ("execute", "validate", "ledger", "prosecutor", "defender", "coroner"):
+            e(st, "skipped")
+        e("strategy", "done", failure_type="operator", strategy="Operator override",
+          intent="a clause written by hand, not derived from a diagnosis")
+        after = prompt.rstrip() + "\n" + clause
+        e("surgeon", "done", before=prompt, after=after, clause=clause,
+          delta=len(after) - len(prompt), seconds=0.0, where="local",
+          node=DISPATCH.local_id, net_ms=0, by="operator")
+        va = VersionedAgent(prompt)
+        e("regression", "admit_start", total=len(CONTROLS))
+        for ctl in CONTROLS:
+            ok = va.suite.admit(ctl["id"], lambda p, ctl=ctl: subject(p, ctl["task"], ctl["tool"]),
+                                lambda o, ctl=ctl: chk_relay(o, ctl), prompt)
+            e("regression", "admit", id=ctl["id"], admitted=ok, task=ctl["task"])
+
+        def run_target(p):
+            e("rerun", "running")
+            x = subject(p, c["task"], c["tool"])
+            if is_api_failure(x):
+                e("rerun", "done", passed=False, reason=is_api_failure(x), output="")
+            else:
+                okt, wy = chk(x, c); e("rerun", "done", passed=okt, reason=wy, output=x)
+            return x
+
+        o = va.propose_repair(after, "operator", "Operator override", "operator override",
+                              run_target, lambda x: chk(x, c), clause=clause,
+                              on_regression=lambda i, ok, w: e("regression", "result", id=i, passed=ok, reason=w))
+        reg = o.regression or {}
+        e("regression", "done", ran=o.regression is not None, passed=reg.get("passed"),
+          scored=reg.get("scored"), regressions=reg.get("regressions", []), suite=len(va.suite))
+        e("decision", "done", decision=o.decision, reason=o.reason, version=va.version, history=va.history())
+        SESSION["cycles"] += 1
+        SESSION["accepted" if o.decision == "accepted" else ("rolled_back" if o.decision == "rolled_back" else "rejected")] += 1
+        e("final", o.decision, failure_type="operator", strategy="Operator override",
+          seconds=round(time.time() - t0, 2), session=SESSION)
+    except Exception as ex:
+        e("final", "crashed", reason="{}: {}".format(type(ex).__name__, ex),
+          traceback=traceback.format_exc()[-900:])
+    finally:
+        save_run(rid, "override", cfg, events); run["q"].put(None)
+
 
 # ══════════════════════════════ routes ══════════════════════════════
 class RunBody(BaseModel):
@@ -503,6 +704,7 @@ class RunBody(BaseModel):
     check: str = "figure"
     use_ledger: bool = True
     library_id: str = ""
+    clause: str = ""
     raw: str = ""
     title: str = ""
 
@@ -528,6 +730,24 @@ def system():
             "library_total": len(LIBRARY)}
 
 
+@app.get("/api/checks")
+def checks_source():
+    """The exact source of every deterministic checker. Nothing is described
+    second-hand: what decides pass or fail is shown verbatim."""
+    import inspect
+    out = {}
+    for k, (fn, label) in CHECKS.items():
+        try:
+            out[k] = inspect.getsource(fn)
+        except Exception:
+            out[k] = "# source unavailable"
+    try:
+        out["relay (regression control)"] = inspect.getsource(chk_relay)
+    except Exception:
+        pass
+    return out
+
+
 @app.get("/api/topology")
 def topology():
     DISPATCH.recheck()
@@ -536,7 +756,7 @@ def topology():
 
 @app.post("/api/run")
 def start(b: RunBody):
-    cfg = b.dict()
+    cfg = b.model_dump() if hasattr(b, "model_dump") else b.dict()
     rid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     if b.mode == "library":
         if b.library_id not in LIB_BY_ID:
@@ -546,6 +766,12 @@ def start(b: RunBody):
         if not b.raw.strip():
             return JSONResponse({"error": "paste something first"}, 400)
         target = diagnose
+    elif b.mode == "override":
+        if not b.clause.strip():
+            return JSONResponse({"error": "write a clause first"}, 400)
+        if b.check not in CHECKS or not b.prompt.strip() or not b.task.strip():
+            return JSONResponse({"error": "run a compose cycle first"}, 400)
+        target = override
     else:
         if b.check not in CHECKS:
             return JSONResponse({"error": "unknown check"}, 400)
@@ -578,6 +804,20 @@ def library_item(lid: str):
     return d if d else JSONResponse({"error": "not found"}, 404)
 
 
+@app.get("/api/export")
+def export():
+    runs = []
+    for p in sorted(glob.glob(os.path.join(RUNS_DIR, "*.json")), reverse=True)[:500]:
+        try:
+            runs.append(json.load(open(p, encoding="utf-8")))
+        except Exception:
+            pass
+    return JSONResponse({"exported": time.strftime("%Y-%m-%d %H:%M:%S"),
+                         "provider": provider(), "model": model_name(),
+                         "topology": DISPATCH.topology(), "session": SESSION, "runs": runs},
+                        headers={"Content-Disposition": "attachment; filename=aase_session.json"})
+
+
 @app.get("/api/history")
 def history(limit: int = 200):
     out = []
@@ -589,6 +829,25 @@ def history(limit: int = 200):
         except Exception:
             pass
     return {"runs": out, "total": len(glob.glob(os.path.join(RUNS_DIR, "*.json")))}
+
+
+@app.delete("/api/history")
+def clear_history():
+    n = 0
+    for p in glob.glob(os.path.join(RUNS_DIR, "*.json")):
+        try:
+            os.remove(p); n += 1
+        except Exception:
+            pass
+    return {"deleted": n}
+
+
+@app.delete("/api/history/{rid}")
+def delete_run(rid: str):
+    p = os.path.join(RUNS_DIR, os.path.basename(rid) + ".json")
+    if os.path.exists(p):
+        os.remove(p); return {"deleted": 1}
+    return JSONResponse({"error": "not found"}, 404)
 
 
 @app.get("/api/history/{rid}")
@@ -664,17 +923,42 @@ def analytics():
                                     for k, v in fin.get("systems", {}).items()]}
     env = _load("environments_results.json")
     if env:
-        out["environments"] = [{"id": k, "name": v.get("environment", k), "n": v.get("n"),
+        envr = [{"id": k, "name": v.get("environment", k), "n": v.get("n"),
                                 "accuracy": v.get("accuracy"), "macro_f1": v.get("macro_f1"),
                                 "weighted_f1": v.get("weighted_f1"),
                                 "latency": v.get("latency_median_s"),
-                                "tokens": v.get("tokens_total_est")}
-                               for k, v in env.get("results", {}).items()]
+                 "tokens": v.get("tokens_total_est")}
+                for k, v in env.get("results", {}).items()]
+        out["environments"] = envr
+        ep = []
+        if envr and all((e.get("macro_f1") or 0) >= 0.99 for e in envr):
+            ep.append("Every method scored a perfect macro-F1. This is a ceiling: the traces "
+                      "are unambiguous, so no method can outperform another. Re-run with "
+                      "--source real to compare them where there is headroom.")
+        ns = [e["n"] for e in envr if e["n"]]
+        if ns and min(ns) < max(ns) * 0.8:
+            ep.append("Environments were scored on different task counts {}.".format(ns))
+        out["environments_problems"] = ep
     abl = _load("ablation_results.json")
     if abl:
-        out["ablation"] = [{"id": k, "name": v.get("label", k), "n": v.get("n"),
-                            "macro_f1": v.get("macro_f1"), "calls": v.get("model_calls")}
-                           for k, v in abl.get("results", {}).items()]
+        rows = [{"id": k, "name": v.get("label", k), "n": v.get("n"),
+                 "macro_f1": v.get("macro_f1"), "calls": v.get("model_calls")}
+                for k, v in abl.get("results", {}).items()]
+        probs = []
+        ns = [r["n"] for r in rows if r["n"]]
+        if ns and min(ns) < max(ns) * 0.8:
+            probs.append("Configurations were scored on different task counts {}, so they "
+                         "were not compared on the same data. Re-run with a longer --delay."
+                         .format(ns))
+        missing = [k for k in ("A0", "A1", "A2", "A3", "A4") if k not in abl.get("results", {})]
+        if missing:
+            probs.append("{} did not complete, so the contribution of every agent cannot "
+                         "be read from this table.".format(", ".join(missing)))
+        if any((r["n"] or 0) < 5 for r in rows):
+            probs.append("At least one configuration scored fewer than 5 traces; a macro-F1 "
+                         "from that few samples carries no information.")
+        out["ablation"] = rows
+        out["ablation_problems"] = probs
     gen = _load("generalisation_refuse_aase.json")
     if gen:
         out["generalisation"] = {"probe": gen.get("probe"), "control": gen.get("control")}
