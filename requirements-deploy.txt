@@ -1,0 +1,20 @@
+# Runtime dependencies for the deployed Operator Console (live.py).
+#
+# Deliberately smaller than requirements.txt, which covers experiments and
+# the CLI runner as well. Excluded here on purpose:
+#
+#   sentence-transformers / torch  - optional. src/ledger/ledger.py falls back
+#                                    to the deterministic _HashEmbedder when the
+#                                    import fails. Including torch would add
+#                                    ~2 GB and push the image past every free
+#                                    tier. See DEPLOY.md for what this costs.
+#   langchain / langgraph          - not imported by live.py or src/.
+#   anthropic                      - provider is Groq; see src/llm.py.
+#   human-eval / rich              - CLI experiment runner (main.py) only.
+
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+groq>=0.11.0
+chromadb>=0.4.0
+python-dotenv>=1.0.0
+pydantic>=2.0.0

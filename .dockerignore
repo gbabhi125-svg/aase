@@ -1,0 +1,12 @@
+.git
+.github
+__pycache__/
+*.pyc
+*.egg-info/
+.env
+docs/
+PAPERS/
+data/memory_store/
+data/memory_store.backup-*/
+*.md
+!README.md
