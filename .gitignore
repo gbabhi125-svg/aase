@@ -3,3 +3,10 @@ __pycache__/
 *.pyc
 *.egg-info/
 data/memory_store/
+
+# report/paper build scratch (PDF page renders)
+docs/**/page-*.jpg
+docs/**/p-*.jpg
+docs/**/q-*.jpg
+docs/**/pp-*.jpg
+docs/**/slide-*.jpg
