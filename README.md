@@ -569,7 +569,7 @@ the ledger **refuses to query across a mismatch** rather than returning noise.
   separately, but truncation reduces effective sample size.
 - **Repair is measured by re-running once.** Whether a rewritten prompt
   prevents recurrence over sustained production use is not established.
-- **AASE cannot wrap Claude, Copilot or Grok.** Those are closed products with
+- **AASE cannot wrap closed assistant apps.** Those are finished products with
   no interception point, for anyone. AASE wraps agents built on an API —
   which is what every LangChain, AutoGen and CrewAI deployment is.
 

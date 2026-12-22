@@ -154,5 +154,5 @@ ax.text(5.13, ly, "Trace ingestion from the agent being diagnosed", fontsize=7.4
         color=DARK, family=FONT, va="center")
 
 plt.tight_layout()
-plt.savefig("/home/claude/report/figs/fig1_architecture.png", dpi=300, bbox_inches="tight")
+plt.savefig("figs/fig1_architecture.png", dpi=300, bbox_inches="tight")
 print("saved fig1_architecture.png")

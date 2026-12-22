@@ -95,5 +95,5 @@ ax.text(6.5, 13.35, "Sequence Diagram -- Diagnose-and-Repair Interaction", ha="c
         fontsize=12.5, fontweight="bold", color=NAVY, family=FONT)
 
 plt.tight_layout()
-plt.savefig("/home/claude/report/figs/fig4_sequence.png", dpi=300, bbox_inches="tight")
+plt.savefig("figs/fig4_sequence.png", dpi=300, bbox_inches="tight")
 print("saved fig4_sequence.png")

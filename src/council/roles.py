@@ -1,7 +1,7 @@
 """
 AASE Council — role prompts for the three debate agents.
 None of these are trained. Each is the same underlying model
-(running locally via Ollama, or Claude via API) given a different role prompt.
+(running locally via Ollama, or a hosted model via API) given a different role prompt.
 """
 
 PROSECUTOR_PROMPT = """You are the PROSECUTOR in an AI agent failure investigation.

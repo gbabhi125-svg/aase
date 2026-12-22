@@ -137,7 +137,7 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then((buf) => {
-  fs.writeFileSync("/home/claude/report/AASE_Capstone_Phase1_Report.docx", buf);
+  fs.writeFileSync(__dirname + "/AASE_Capstone_Phase1_Report.docx", buf);
   console.log("wrote AASE_Capstone_Phase1_Report.docx", buf.length, "bytes");
 }).catch((e) => {
   console.error("BUILD ERROR:", e);

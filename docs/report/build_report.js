@@ -7,7 +7,7 @@ const {
 } = require("docx");
 const fs = require("fs");
 
-const FIG = "/home/claude/report/figs/";
+const FIG = __dirname + "/figs/";
 const TNR = "Times New Roman";
 
 // ---------- low-level helpers ----------

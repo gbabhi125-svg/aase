@@ -9,7 +9,6 @@
 #                                    ~2 GB and push the image past every free
 #                                    tier. See DEPLOY.md for what this costs.
 #   langchain / langgraph          - not imported by live.py or src/.
-#   anthropic                      - provider is Groq; see src/llm.py.
 #   human-eval / rich              - CLI experiment runner (main.py) only.
 
 fastapi>=0.110.0

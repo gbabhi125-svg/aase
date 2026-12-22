@@ -147,5 +147,5 @@ elbow([
 ], color=GREEN, ls="dashed")
 
 plt.tight_layout()
-plt.savefig("/home/claude/report/figs/fig2_processflow.png", dpi=300, bbox_inches="tight")
+plt.savefig("figs/fig2_processflow.png", dpi=300, bbox_inches="tight")
 print("saved fig2_processflow.png")

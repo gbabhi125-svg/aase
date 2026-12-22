@@ -1,6 +1,6 @@
 import json, os, random, time
 
-BASE = "/home/claude/aase"
+BASE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 POOL_FILE = f"{BASE}/data/benchmarks/task_pool_full.json"
 OUT_DIR = f"{BASE}/data/injected"
 

@@ -71,7 +71,7 @@ const doc = new Document({
         spacing: { before: 260, after: 100 },
         children: [new ImageRun({
           type: "png",
-          data: fs.readFileSync("/home/claude/report/figs/fig1_architecture.png"),
+          data: fs.readFileSync(__dirname + "/../report/figs/fig1_architecture.png"),
           transformation: { width: 460, height: 347 },
         })],
       }),
@@ -83,6 +83,6 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then(b => {
-  fs.writeFileSync("/home/claude/report/AASE_Paper.docx", b);
+  fs.writeFileSync(__dirname + "/AASE_Paper.docx", b);
   console.log("wrote AASE_Paper.docx", b.length, "bytes");
 });

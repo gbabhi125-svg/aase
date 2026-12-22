@@ -99,5 +99,5 @@ ax.text(5.6, 0.75,
         ha="center", fontsize=7.6, family=FONT, color=GREY)
 
 plt.tight_layout()
-plt.savefig("/home/claude/report/figs/fig3_usecase.png", dpi=300, bbox_inches="tight")
+plt.savefig("figs/fig3_usecase.png", dpi=300, bbox_inches="tight")
 print("saved fig3_usecase.png")
